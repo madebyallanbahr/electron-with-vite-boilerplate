@@ -1,0 +1,79 @@
+# electron-builder config
+#
+# This produces artifacts that work across storefronts without any
+# store-specific SDK baked into the build itself:
+#
+#   - Steam:    SteamPipe uploads a *directory* build (steamcmd + app_build.vdf).
+#               Use `pnpm package:dir` (or `electron-builder --dir` per OS) to
+#               produce out/<platform>-unpacked and point Steam's depot at it.
+#   - itch.io:  butler pushes a directory or zip. `pnpm package:dir` output, or
+#               the `zip`/`AppImage` targets below, both work with
+#               `butler push`.
+#   - Epic Games Store: EGS accepts a Windows installer/build the same way
+#               Steam does; use the `nsis` target (or a dir build) and register
+#               it in the Epic Dev Portal build submission flow.
+#   - Anywhere else (own site, GOG, Humble, etc.): the `nsis`/`dmg`/`AppImage`
+#               installers below are standard, store-agnostic artifacts.
+#
+# CHANGE `appId` and `productName` before shipping.
+appId: com.yourstudio.yourgame
+productName: YourGame
+copyright: Copyright © 2026 Your Studio
+
+directories:
+  buildResources: build
+  output: release
+
+# build/icon.png (512x512) is a placeholder — electron-builder auto-generates
+# the .ico/.icns/Linux icon set from it. Swap that file for real artwork
+# before shipping; no per-platform `icon:` override needed unless you want
+# to supply pre-made .ico/.icns files instead.
+
+files:
+  - out/**/*
+  - package.json
+
+asarUnpack:
+  - out/renderer/assets/**
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+
+mac:
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64, arm64]
+  category: public.app-category.games
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+
+dmg:
+  sign: false
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  category: Game
+
+# No auto-update publish provider configured by default — storefronts each
+# handle distribution/updates their own way (Steam client, itch.io app,
+# Epic launcher). Wire up `publish:` here only if you want electron-builder's
+# generic/GitHub auto-updater for a direct (non-store) release channel.
+publish: null
