@@ -22,3 +22,9 @@ Thumbs.db
 
 # electron-builder output
 /release/
+
+# Test output
+/coverage
+/playwright-report
+/test-results
+/release-assets

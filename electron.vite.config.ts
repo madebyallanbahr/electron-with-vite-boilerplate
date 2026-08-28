@@ -25,6 +25,13 @@ export default defineConfig({
     },
     build: {
       rollupOptions: {
+        // externalizeDepsPlugin doesn't reliably keep the bare `electron`
+        // import external for the preload's CJS output on this
+        // electron-vite/vite version — without this it inlines electron's
+        // own Node-side resolver module (which does `require('child_process')`),
+        // and that throws inside the sandboxed preload context, which only
+        // allows a safe subset of Node builtins.
+        external: ['electron'],
         // Sandboxed preload scripts (webPreferences.sandbox: true, see
         // src/main/window.ts) cannot load ESM — force CJS output here
         // even though package.json's "type": "module" would otherwise
