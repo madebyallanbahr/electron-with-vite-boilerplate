@@ -5,6 +5,20 @@ import type { PlatformProvider } from './platform/platform-service'
 import { SaveManager } from './save/save-manager'
 import { createMainWindow } from './window'
 
+// When the native win32 Electron binary is launched via WSL interop (see
+// `pnpm electron:win` / the `dev:wsl-win` script), Chromium's OS-level
+// sandbox fails to spawn *any* child process (GPU, renderer, utility) —
+// they all die with reason "launch-failed". `--no-sandbox` fixes it.
+// Only applied in that specific scenario — native Windows/macOS/Linux
+// runs keep the real Chromium sandbox.
+if (process.env.ELECTRON_WSL_GPU_FIX === '1') {
+  app.commandLine.appendSwitch('no-sandbox')
+  // Hardware WebGL context creation also fails silently in this launch
+  // mode (Pixi falls back to the software CanvasRenderer). Let Chromium
+  // fall back to SwiftShader (software WebGL) instead of failing.
+  app.commandLine.appendSwitch('enable-unsafe-swiftshader')
+}
+
 let platformProvider: PlatformProvider | undefined
 
 const gotLock = app.requestSingleInstanceLock()

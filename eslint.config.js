@@ -13,7 +13,13 @@ export default tseslint.config(
 
   // Main + preload: Node/Electron context
   {
-    files: ['src/main/**/*.ts', 'src/preload/**/*.ts', 'src/shared/**/*.ts', '*.config.ts'],
+    files: [
+      'src/main/**/*.ts',
+      'src/preload/**/*.ts',
+      'src/shared/**/*.ts',
+      '*.config.ts',
+      'scripts/**/*.mjs'
+    ],
     languageOptions: {
       globals: { ...globals.node }
     }
