@@ -2,7 +2,10 @@
   "name": "electron-vite-2d-game-boilerplate",
   "version": "0.1.0",
   "description": "Electron + Vite boilerplate for 2D games, with a scene/ECS game architecture and a storefront-agnostic platform layer (Steam, itch.io, Epic Games, and others).",
-  "author": "Allan Bahr",
+  "author": {
+    "name": "Allan Bahr",
+    "email": "allanbrunodesouzabahr@gmail.com"
+  },
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -34,12 +37,12 @@
     "test:e2e": "playwright test",
     "postinstall": "node node_modules/electron/install.js && electron-builder install-app-deps",
     "electron:win": "node scripts/use-win-electron.mjs",
-    "package:dir": "pnpm build && electron-builder --dir",
-    "package:win": "pnpm build && electron-builder --win",
-    "package:win:portable": "pnpm build && electron-builder --win portable",
-    "package:mac": "pnpm build && electron-builder --mac",
-    "package:linux": "pnpm build && electron-builder --linux",
-    "package:all": "pnpm build && electron-builder --win --mac --linux"
+    "package:dir": "pnpm build && electron-builder --dir --publish never",
+    "package:win": "pnpm build && electron-builder --win --publish never",
+    "package:win:portable": "pnpm build && electron-builder --win portable --publish never",
+    "package:mac": "pnpm build && electron-builder --mac --publish never",
+    "package:linux": "pnpm build && electron-builder --linux --publish never",
+    "package:all": "pnpm build && electron-builder --win --mac --linux --publish never"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
