@@ -36,6 +36,15 @@ files:
 asarUnpack:
   - out/renderer/assets/**
 
+# Deterministic, arch-qualified artifact names. Without this, nsis/portable
+# both produce a plain `.exe` and dmg/zip omit the arch suffix on whichever
+# platform matches the build host's own arch — that's what let separate
+# installer/portable/arch builds pile up under one ambiguous GitHub Release
+# label (see .releaserc.json). ${os} expands to win/mac/linux, ${arch} to
+# x64/arm64. nsis/portable each need their own override below since a
+# global pattern can't tell those two apart on its own.
+artifactName: '${productName}-${version}-${os}-${arch}.${ext}'
+
 win:
   target:
     - target: nsis
@@ -48,6 +57,10 @@ nsis:
   perMachine: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
+  artifactName: '${productName}-${version}-win-${arch}-Setup.${ext}'
+
+portable:
+  artifactName: '${productName}-${version}-win-${arch}-Portable.${ext}'
 
 mac:
   target:
