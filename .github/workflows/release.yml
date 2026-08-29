@@ -16,8 +16,46 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  # semantic-release only bumps package.json inside the `release` job,
+  # which runs *after* `build` packages the app — so the installers were
+  # always built with the previous version baked into their filename
+  # (e.g. a v1.0.1 release shipping `YourGame-0.1.0-win-x64-Setup.exe`).
+  # Compute the version up front with a dry run, gate the rest of the
+  # workflow on it (also skips building when there's nothing to release),
+  # and hand it to `build` so packaged filenames match the tag.
+  version:
     if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.compute.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - id: compute
+        name: Determine next release version (dry run)
+        run: |
+          npx semantic-release --dry-run | tee dry-run.log
+          VERSION=$(grep -oP 'The next release version is \K[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?' dry-run.log | tail -1 || true)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build:
+    needs: version
+    if: needs.version.outputs.version != ''
     strategy:
       fail-fast: false
       matrix:
@@ -44,6 +82,10 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+
+      - name: Set package version to the version this release will publish
+        run: npm pkg set version=${{ needs.version.outputs.version }}
+
       - run: pnpm ${{ matrix.package-script }}
 
       - uses: actions/upload-artifact@v4
@@ -54,10 +96,18 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: build
+    needs: [version, build]
+    if: needs.version.outputs.version != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # @semantic-release/github's success/fail steps look up and comment
+      # on the PRs/issues associated with the released commit — without
+      # these the GraphQL lookup gets "Resource not accessible by
+      # integration" and the whole run fails after assets are already
+      # published.
+      issues: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
         with:

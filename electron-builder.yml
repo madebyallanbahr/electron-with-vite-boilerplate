@@ -84,6 +84,12 @@ linux:
     - target: deb
       arch: [x64]
   category: Game
+  # electron-builder hardcodes non-x64 arch tokens into ${arch} for these
+  # targets regardless of any custom pattern (deb → amd64, AppImage →
+  # x86_64, per Debian/AppImage convention) — so ${arch} can't be used here
+  # if we want a name consistent with win/mac. Only x64 is built, so the
+  # literal is safe; bump this if a second linux arch is ever added.
+  artifactName: '${productName}-${version}-linux-x64.${ext}'
 
 # No auto-update publish provider configured by default — storefronts each
 # handle distribution/updates their own way (Steam client, itch.io app,
