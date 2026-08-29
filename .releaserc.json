@@ -8,11 +8,14 @@
       "@semantic-release/github",
       {
         "assets": [
-          { "path": "release-assets/**/*.exe", "label": "Windows installer/portable" },
-          { "path": "release-assets/**/*.dmg", "label": "macOS disk image" },
-          { "path": "release-assets/**/*.zip", "label": "macOS zip" },
-          { "path": "release-assets/**/*.AppImage", "label": "Linux AppImage" },
-          { "path": "release-assets/**/*.deb", "label": "Linux .deb" }
+          { "path": "release-assets/**/*-win-x64-Setup.exe", "label": "Windows Installer (x64)" },
+          { "path": "release-assets/**/*-win-x64-Portable.exe", "label": "Windows Portable (x64)" },
+          { "path": "release-assets/**/*-mac-x64.dmg", "label": "macOS Installer (Intel)" },
+          { "path": "release-assets/**/*-mac-arm64.dmg", "label": "macOS Installer (Apple Silicon)" },
+          { "path": "release-assets/**/*-mac-x64.zip", "label": "macOS zip (Intel)" },
+          { "path": "release-assets/**/*-mac-arm64.zip", "label": "macOS zip (Apple Silicon)" },
+          { "path": "release-assets/**/*-linux-x64.AppImage", "label": "Linux AppImage (x64)" },
+          { "path": "release-assets/**/*-linux-x64.deb", "label": "Linux .deb (x64)" }
         ]
       }
     ]
